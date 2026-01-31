@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <meta name="theme-color" content="#e0e5ec">
+    <title>Ridwan's To Do List</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlJpZHdhbidzIFRvIERvIExpc3QiLAogICJzaG9ydF9uYW1lIjogIlJpZHdhbiBUb0RvIiwKICAic3RhcnRfdXJsIjogIi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNlMGU1ZWMiLAogICJ0aGVtZV9jb2xvciI6ICIjZTBlNWVjIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhkcFpIUm9QU0l4TWpnaUlHaGxhV2RvZEQwaU1USTRMQ0krUEhKbFkzUWdlRDBpTkNJZ2VUMGlOQ0lnZDJsa2RHZzlJakV5TUNJZ2FHVnBhMmgwUFNJeE1qQWlJSEo0UFNJNE1DSWdabWxzYkQwaUl6WmtOV1JtWXlJdlBqd3ZjM1puUGc9PSIsCiAgICAgICJzaXplcyI6ICIxMjh4MTI4IiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0KICBdCn0=">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <!-- FullCalendar -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #e0e5ec;
+            --text-primary: #444;
+            --text-secondary: #666;
+            --shadow-light: -9px -9px 16px rgba(255, 255, 255, 1);
+            --shadow-dark: 9px 9px 16px rgba(163, 177, 198, 0.6);
+            --shadow-inset-light: inset -2px -2px 6px rgba(255, 255, 255, 1);
+            --shadow-inset-dark: inset 2px 2px 6px rgba(163, 177, 198, 0.6);
+            --accent-color: #6d5dfc;
+            --personal-color: #9b59b6;
+            --religious-color: #27ae60;
+            --work-color: #3498db;
+            --learning-color: #f39c12;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1b1d21;
+            --text-primary: #e0e5ec;
+            --text-secondary: #a3b1c6;
+            --shadow-light: -9px -9px 16px rgba(95, 94, 94, 0.1);
+            --shadow-dark: 9px 9px 16px rgba(14, 15, 17, 1);
+            --shadow-inset-light: inset -2px -2px 6px rgba(95, 94, 94, 0.1);
+            --shadow-inset-dark: inset 2px 2px 6px rgba(14, 15, 17, 1);
+            --accent-color: #8b7aff;
+            --personal-color: #c69dd4;
+            --religious-color: #52c97f;
+            --work-color: #6eb5e8;
+            --learning-color: #f5b544;
+        }
+        
+        [data-theme="dark"] .video-overlay {
+            opacity: 0.9;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.4s ease;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: var(--bg-primary);
+            opacity: 0.85;
+            transition: opacity 0.4s ease;
+        }
+        
+        .neumorphic {
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-light), var(--shadow-dark);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .neumorphic-inset {
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+            border-radius: 12px;
+        }
+        
+        .neumorphic-pressed {
+            box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+        }
+        
+        .soft-glow {
+            color: var(--accent-color);
+            text-shadow: 0 0 20px var(--accent-color);
+        }
+        
+        input, select {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: none;
+            outline: none;
+        }
+        
+        .btn-neumorphic {
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-light), var(--shadow-dark);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-neumorphic:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-neumorphic:active {
+            box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+            transform: translateY(0);
+        }
+        
+        .task-card {
+            animation: slideIn 0.3s ease forwards;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .task-delete {
+            animation: slideOut 0.3s ease forwards;
+        }
+        
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+        }
+        
+        .priority-high {
+            border-left: 4px solid #e74c3c;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: var(--shadow-light), var(--shadow-dark), 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            50% { box-shadow: var(--shadow-light), var(--shadow-dark), 0 0 0 8px rgba(231, 76, 60, 0); }
+        }
+        
+        .priority-medium {
+            border-left: 4px solid #f39c12;
+        }
+        
+        .priority-low {
+            border-left: 4px solid #3498db;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            z-index: 1000;
+        }
+        
+        .category-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .fc {
+            background: transparent !important;
+        }
+        
+        .fc .fc-button {
+            background: var(--bg-primary) !important;
+            border: none !important;
+            box-shadow: var(--shadow-light), var(--shadow-dark) !important;
+            color: var(--text-primary) !important;
+        }
+        
+        .fc .fc-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .fab {
+                bottom: 20px;
+                right: 20px;
+                width: 56px;
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <video autoplay muted loop playsinline class="video-background">
+        <source src="/mnt/user-data/uploads/186546-878455774.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+    
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="neumorphic p-6 mb-8">
+            <div class="flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold soft-glow mb-2">Ridwan's To Do List</h1>
+                    <p id="greeting" class="text-lg" style="color: var(--text-secondary);"></p>
+                </div>
+                <button id="themeToggle" class="btn-neumorphic w-12 h-12 rounded-full flex items-center justify-center text-xl">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Progress Bars -->
+        <div class="neumorphic p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-6 soft-glow">My Growth Progress</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Personal</span>
+                        <span id="personalProgress">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="personalBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, var(--personal-color), #c69dd4);"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Religious</span>
+                        <span id="religiousProgress">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="religiousBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, var(--religious-color), #52c97f);"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Work</span>
+                        <span id="workProgress">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="workBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, var(--work-color), #6eb5e8);"></div>
+                    </div>
+                    <div class="mt-2 text-xs grid grid-cols-3 gap-2" style="color: var(--text-secondary);">
+                        <div>Daily: <span id="dailyProgress">0%</span></div>
+                        <div>Weekly: <span id="weeklyProgress">0%</span></div>
+                        <div>Monthly: <span id="monthlyProgress">0%</span></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Learning</span>
+                        <span id="learningProgress">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="learningBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, var(--learning-color), #f5b544);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Left: Task Input -->
+            <div class="lg:col-span-1">
+                <div class="neumorphic p-6">
+                    <h2 class="text-xl font-semibold mb-4 soft-glow">Add New Task</h2>
+                    
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium">Task Name</label>
+                        <div class="neumorphic-inset p-3 flex items-center gap-2">
+                            <input type="text" id="taskInput" placeholder="Enter your task..." class="flex-1">
+                            <button id="voiceBtn" class="text-xl" style="color: var(--accent-color);" title="Voice Input">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium">Category</label>
+                        <div class="neumorphic-inset p-3">
+                            <select id="categorySelect" class="w-full">
+                                <option value="Personal">Personal</option>
+                                <option value="Religious">Religious</option>
+                                <option value="Work">Work</option>
+                                <option value="Learning">Learning</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4" id="workTypeContainer" style="display: none;">
+                        <label class="block mb-2 text-sm font-medium">Work Type</label>
+                        <div class="neumorphic-inset p-3">
+                            <select id="workTypeSelect" class="w-full">
+                                <option value="Daily">Daily Work</option>
+                                <option value="Weekly">Weekly Work</option>
+                                <option value="Monthly">Monthly Work</option>
+                                <option value="Yearly">Yearly Work</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium">Priority</label>
+                        <div class="flex gap-2">
+                            <button class="priority-btn btn-neumorphic flex-1 py-2 rounded-lg text-sm" data-priority="High">High</button>
+                            <button class="priority-btn btn-neumorphic flex-1 py-2 rounded-lg text-sm active" data-priority="Medium">Medium</button>
+                            <button class="priority-btn btn-neumorphic flex-1 py-2 rounded-lg text-sm" data-priority="Low">Low</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium">Due Date</label>
+                        <div class="neumorphic-inset p-3">
+                            <input type="date" id="dueDateInput" class="w-full">
+                        </div>
+                    </div>
+                    
+                    <button id="addTaskBtn" class="btn-neumorphic w-full py-3 rounded-lg font-semibold soft-glow text-lg">
+                        <i class="fas fa-plus mr-2"></i>Add Task
+                    </button>
+                </div>
+                
+                <!-- Task List -->
+                <div class="neumorphic p-6 mt-6">
+                    <h2 class="text-xl font-semibold mb-4 soft-glow">Active Tasks</h2>
+                    <div id="taskList" class="space-y-3"></div>
+                </div>
+            </div>
+            
+            <!-- Right: Analytics -->
+            <div class="lg:col-span-2">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Pie Chart -->
+                    <div class="neumorphic p-6">
+                        <h3 class="text-lg font-semibold mb-4 soft-glow">Category Distribution</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    
+                    <!-- Priority Breakdown -->
+                    <div class="neumorphic p-6">
+                        <h3 class="text-lg font-semibold mb-4 soft-glow">Priority Breakdown</h3>
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Calendar -->
+        <div class="neumorphic p-6">
+            <h2 class="text-2xl font-semibold mb-4 soft-glow">Productivity Calendar</h2>
+            <div id="calendar"></div>
+        </div>
+    </div>
+    
+    <!-- FAB -->
+    <button id="fabBtn" class="fab btn-neumorphic">
+        <i class="fas fa-plus"></i>
+    </button>
+    
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (e) => {
+                    e.waitUntil(
+                        caches.open('ridwan-todo-v1').then((cache) => cache.addAll(['/']))
+                    );
+                });
+                
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(
+                        caches.match(e.request).then((response) => response || fetch(e.request))
+                    );
+                });
+            `;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl);
+        }
+        
+        // State
+        let tasks = JSON.parse(localStorage.getItem('ridwanTasks')) || [];
+        let selectedPriority = 'Medium';
+        let calendar;
+        let pieChart;
+        let priorityChart;
+        
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme');
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            }
+            updateCharts();
+        });
+        
+        // Greeting
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting, icon;
+            
+            if (hour < 12) {
+                greeting = "Good Morning, Ridwan! Ready to crush your Learning goals?";
+                icon = "🌅";
+            } else if (hour < 18) {
+                greeting = "Good Afternoon, Ridwan! How is your Work progress?";
+                icon = "☀️";
+            } else {
+                greeting = "Good Evening, Ridwan! Time to review your Religious & Personal goals.";
+                icon = "🌙";
+            }
+            
+            document.getElementById('greeting').textContent = `${greeting} ${icon}`;
+        }
+        
+        updateGreeting();
+        
+        // Category Selection
+        document.getElementById('categorySelect').addEventListener('change', (e) => {
+            const workTypeContainer = document.getElementById('workTypeContainer');
+            if (e.target.value === 'Work') {
+                workTypeContainer.style.display = 'block';
+            } else {
+                workTypeContainer.style.display = 'none';
+            }
+        });
+        
+        // Priority Selection
+        document.querySelectorAll('.priority-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active', 'neumorphic-pressed'));
+                btn.classList.add('active', 'neumorphic-pressed');
+                selectedPriority = btn.dataset.priority;
+            });
+        });
+        
+        // Voice Recognition
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice recognition not supported in this browser');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'en-US';
+            recognition.start();
+            
+            document.getElementById('voiceBtn').innerHTML = '<i class="fas fa-circle" style="color: #e74c3c;"></i>';
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const taskName = transcript.replace(/add /i, '').trim();
+                document.getElementById('taskInput').value = taskName;
+                document.getElementById('voiceBtn').innerHTML = '<i class="fas fa-microphone"></i>';
+            };
+            
+            recognition.onerror = () => {
+                document.getElementById('voiceBtn').innerHTML = '<i class="fas fa-microphone"></i>';
+            };
+            
+            recognition.onend = () => {
+                document.getElementById('voiceBtn').innerHTML = '<i class="fas fa-microphone"></i>';
+            };
+        });
+        
+        // Add Task
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const categorySelect = document.getElementById('categorySelect');
+            const workTypeSelect = document.getElementById('workTypeSelect');
+            const dueDateInput = document.getElementById('dueDateInput');
+            
+            const taskName = taskInput.value.trim();
+            if (!taskName) return;
+            
+            const category = categorySelect.value;
+            const workType = category === 'Work' ? workTypeSelect.value : null;
+            const dueDate = dueDateInput.value || new Date().toISOString().split('T')[0];
+            
+            const task = {
+                id: Date.now(),
+                name: taskName,
+                category,
+                workType,
+                priority: selectedPriority,
+                dueDate,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            updateCharts();
+            updateProgress();
+            updateCalendar();
+            
+            taskInput.value = '';
+            dueDateInput.value = '';
+        }
+        
+        document.getElementById('addTaskBtn').addEventListener('click', addTask);
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        
+        // Render Tasks
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            
+            // Sort by priority
+            const priorityOrder = { High: 1, Medium: 2, Low: 3 };
+            const sortedTasks = tasks
+                .filter(t => !t.completed)
+                .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+            
+            if (sortedTasks.length === 0) {
+                taskList.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">No active tasks. Add one to get started!</p>';
+                return;
+            }
+            
+            taskList.innerHTML = sortedTasks.map(task => {
+                const categoryColors = {
+                    Personal: 'background: var(--personal-color); color: white;',
+                    Religious: 'background: var(--religious-color); color: white;',
+                    Work: 'background: var(--work-color); color: white;',
+                    Learning: 'background: var(--learning-color); color: white;'
+                };
+                
+                const priorityClass = `priority-${task.priority.toLowerCase()}`;
+                
+                return `
+                    <div class="task-card neumorphic p-4 ${priorityClass}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                    <span class="category-pill" style="${categoryColors[task.category]}">${task.category}</span>
+                                    ${task.workType ? `<span class="category-pill" style="background: #34495e; color: white;">${task.workType}</span>` : ''}
+                                    <span class="category-pill" style="background: var(--bg-primary); color: var(--text-primary); box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);">${task.priority}</span>
+                                </div>
+                                <p class="font-medium mb-1">${task.name}</p>
+                                <p class="text-xs" style="color: var(--text-secondary);">
+                                    <i class="far fa-calendar mr-1"></i>${new Date(task.dueDate).toLocaleDateString()}
+                                </p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="completeTask(${task.id})" class="btn-neumorphic w-10 h-10 rounded-lg" title="Complete">
+                                    <i class="fas fa-check" style="color: var(--religious-color);"></i>
+                                </button>
+                                <button onclick="deleteTask(${task.id})" class="btn-neumorphic w-10 h-10 rounded-lg" title="Delete">
+                                    <i class="fas fa-trash" style="color: #e74c3c;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Complete Task
+        function completeTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            task.completed = true;
+            saveTasks();
+            
+            // Confetti
+            if (task.priority === 'High') {
+                confetti({
+                    particleCount: 200,
+                    spread: 100,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                confetti({
+                    particleCount: 50,
+                    spread: 50,
+                    origin: { y: 0.6 }
+                });
+            }
+            
+            renderTasks();
+            updateCharts();
+            updateProgress();
+            updateCalendar();
+        }
+        
+        // Delete Task
+        function deleteTask(id) {
+            const taskElement = event.target.closest('.task-card');
+            taskElement.classList.add('task-delete');
+            
+            setTimeout(() => {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                updateCharts();
+                updateProgress();
+                updateCalendar();
+            }, 300);
+        }
+        
+        // Save Tasks
+        function saveTasks() {
+            localStorage.setItem('ridwanTasks', JSON.stringify(tasks));
+        }
+        
+        // Update Progress
+        function updateProgress() {
+            const categories = ['Personal', 'Religious', 'Work', 'Learning'];
+            
+            categories.forEach(category => {
+                const categoryTasks = tasks.filter(t => t.category === category);
+                const completedTasks = categoryTasks.filter(t => t.completed);
+                const progress = categoryTasks.length > 0 ? (completedTasks.length / categoryTasks.length * 100).toFixed(0) : 0;
+                
+                document.getElementById(`${category.toLowerCase()}Progress`).textContent = `${progress}%`;
+                document.getElementById(`${category.toLowerCase()}Bar`).style.width = `${progress}%`;
+            });
+            
+            // Work subdivisions
+            const workTypes = ['Daily', 'Weekly', 'Monthly'];
+            workTypes.forEach(type => {
+                const typeTasks = tasks.filter(t => t.category === 'Work' && t.workType === type);
+                const completedTypeTasks = typeTasks.filter(t => t.completed);
+                const progress = typeTasks.length > 0 ? (completedTypeTasks.length / typeTasks.length * 100).toFixed(0) : 0;
+                
+                document.getElementById(`${type.toLowerCase()}Progress`).textContent = `${progress}%`;
+            });
+        }
+        
+        // Update Charts
+        function updateCharts() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e0e5ec' : '#444';
+            
+            // Category Distribution
+            const categoryData = {
+                Personal: tasks.filter(t => t.category === 'Personal').length,
+                Religious: tasks.filter(t => t.category === 'Religious').length,
+                Work: tasks.filter(t => t.category === 'Work').length,
+                Learning: tasks.filter(t => t.category === 'Learning').length
+            };
+            
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            if (pieChart) pieChart.destroy();
+            
+            pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Personal', 'Religious', 'Work', 'Learning'],
+                    datasets: [{
+                        data: [categoryData.Personal, categoryData.Religious, categoryData.Work, categoryData.Learning],
+                        backgroundColor: [
+                            isDark ? '#c69dd4' : '#9b59b6',
+                            isDark ? '#52c97f' : '#27ae60',
+                            isDark ? '#6eb5e8' : '#3498db',
+                            isDark ? '#f5b544' : '#f39c12'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+            
+            // Priority Breakdown
+            const priorityData = {
+                High: tasks.filter(t => t.priority === 'High' && !t.completed).length,
+                Medium: tasks.filter(t => t.priority === 'Medium' && !t.completed).length,
+                Low: tasks.filter(t => t.priority === 'Low' && !t.completed).length
+            };
+            
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            if (priorityChart) priorityChart.destroy();
+            
+            priorityChart = new Chart(priorityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['High', 'Medium', 'Low'],
+                    datasets: [{
+                        label: 'Active Tasks',
+                        data: [priorityData.High, priorityData.Medium, priorityData.Low],
+                        backgroundColor: ['#e74c3c', '#f39c12', '#3498db']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor, stepSize: 1 },
+                            grid: { color: isDark ? '#2a2d33' : '#d0d5dd' }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: isDark ? '#2a2d33' : '#d0d5dd' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update Calendar
+        function updateCalendar() {
+            if (!calendar) return;
+            
+            const events = tasks.map(task => {
+                const categoryColors = {
+                    Personal: '#9b59b6',
+                    Religious: '#27ae60',
+                    Work: '#3498db',
+                    Learning: '#f39c12'
+                };
+                
+                return {
+                    title: task.name,
+                    start: task.dueDate,
+                    backgroundColor: categoryColors[task.category],
+                    borderColor: categoryColors[task.category],
+                    extendedProps: {
+                        completed: task.completed
+                    }
+                };
+            });
+            
+            calendar.removeAllEvents();
+            calendar.addEventSource(events);
+        }
+        
+        // Initialize Calendar
+        document.addEventListener('DOMContentLoaded', () => {
+            const calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: window.innerWidth < 768 ? 'dayGridMonth' : 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,listWeek'
+                },
+                height: 'auto',
+                events: []
+            });
+            calendar.render();
+            
+            renderTasks();
+            updateCharts();
+            updateProgress();
+            updateCalendar();
+        });
+        
+        // FAB
+        document.getElementById('fabBtn').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('taskInput').focus();
+        });
+        
+        // Make functions global
+        window.completeTask = completeTask;
+        window.deleteTask = deleteTask;
+    </script>
+</body>
+</html>
